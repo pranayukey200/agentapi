@@ -177,8 +177,19 @@ def to_tool_definition(func: Callable[..., Any]) -> ToolDefinition:
 
 
 def parse_tool_args(args_json: str) -> dict[str, Any]:
-    """Parse model tool arguments safely."""
+    """Parse model tool arguments safely.
+
+    Raises:
+        ValueError: If the model returned malformed JSON that cannot be parsed.
+    """
 
     if not args_json.strip():
         return {}
-    return json.loads(args_json)
+
+    try:
+        return json.loads(args_json)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"Tool arguments returned by the model are not valid JSON "
+            f"(at line {exc.lineno}, column {exc.colno}): {args_json!r}"
+        ) from exc
